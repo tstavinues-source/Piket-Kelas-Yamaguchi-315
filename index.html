@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal Piket Kelas Otomatis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #1a1a1a;
+            --card-bg-color: #242424;
+            --text-color: #E0E0E0;
+            --primary-color: #FFD700;
+            --border-color: #333333;
+            --role-color: #c0c0c0;
+            --neon-blue: #7DF9FF;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        body {
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            transition: background-image 1.5s ease-in-out;
+            color: var(--text-color);
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            text-align: center;
+            background-color: rgba(0,0,0,0.5);
+            padding: 2rem;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        p {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        #scheduleContainer {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        details {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background-color: rgba(36, 36, 36, 0.55); /* 45% transparan */
+            transition: box-shadow 0.3s ease;
+            overflow: hidden;
+        }
+        
+        details:hover {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        summary {
+            font-size: 1.5rem;
+            font-weight: 600;
+            padding: 1.5rem;
+            cursor: pointer;
+            list-style: none;
+            color: var(--primary-color);
+            transition: background-color 0.2s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        summary::-webkit-details-marker { display: none; }
+        
+        .summary-content {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .shuffle-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .shuffle-button svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--text-color);
+            transition: transform 0.3s ease, fill 0.3s ease;
+        }
+
+        .shuffle-button:hover svg {
+            fill: var(--primary-color);
+            transform: rotate(90deg);
+        }
+
+        summary::after {
+            content: '+';
+            font-size: 2rem;
+            font-weight: 300;
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        details[open] > summary::after {
+            transform: rotate(45deg);
+        }
+
+        .week-grid {
+            padding: 0 1.5rem 1.5rem 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .day-card {
+            position: relative;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            cursor: pointer;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            z-index: 1;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .day-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(0,0,0,0.6);
+            z-index: -1;
+            border-radius: 12px;
+        }
+        
+        .day-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        }
+        
+        .day-card.today {
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+        
+        .day-card.clicked {
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.5);
+        }
+        
+        .day-card h2 {
+            margin-top: 0;
+            color: var(--primary-color);
+            font-size: 1.25rem;
+            font-weight: 600;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+            transition: color 0.4s ease;
+        }
+        
+        .avatar-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: flex-start;
+            min-height: 40px;
+        }
+        
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+        
+        .roles-list {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px dashed var(--border-color);
+            list-style: none;
+            padding-left: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .role-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .role-title {
+            font-size: 0.9rem;
+            color: var(--neon-blue);
+            font-weight: 600;
+        }
+        
+        .role-assignee {
+            background-color: rgba(58, 58, 58, 0.7); /* Sedikit transparan */
+            padding: 4px 10px;
+            border-radius: 6px;
+            color: var(--text-color);
+            font-weight: 400;
+            cursor: pointer;
+            transition: box-shadow 0.3s ease, transform 0.3s ease, background-color 0.3s ease;
+            font-size: 0.9rem;
+        }
+        
+        .role-assignee.clicked {
+            transform: scale(1.05);
+            box-shadow: 0 0 8px var(--neon-blue), 0 0 12px var(--neon-blue);
+            background-color: rgba(58, 58, 58, 1); /* Kembali solid saat diklik */
+        }
+        
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        .modal-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--card-bg-color);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .modal-content h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+        }
+
+        .modal-content input {
+            background: #333;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 10px;
+            border-radius: 6px;
+            margin: 1rem 0;
+            width: 100%;
+        }
+
+        .modal-content button {
+            background-color: var(--primary-color);
+            color: var(--bg-color);
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Jadwal Piket Kelas Yamaguchi 315</h1>
+        <p>Jadwal piket kelas untuk periode 25 Agustus - 30 November 2025.</p>
+        <div id="scheduleContainer">
+            <div class="loader"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="passwordModal">
+        <div class="modal-content">
+            <h3>Masukkan Sandi</h3>
+            <form id="passwordForm">
+                <input type="password" id="passwordInput" required>
+                <button type="submit">Acak Jadwal</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const targetUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRkq8I-ewFv4mFlpR9916IxZMiz9e1wUGQwyb3uCo_0uqoHnpqo59zaPf4OvmvBIbxQzxipr0zEVOf-/pub?output=csv';
+        const csvUrl = `https://api.codetabs.com/v1/proxy/?quest=${targetUrl}`;
+        
+        const scheduleContainer = document.getElementById('scheduleContainer');
+        const passwordModal = document.getElementById('passwordModal');
+        const passwordForm = document.getElementById('passwordForm');
+        const passwordInput = document.getElementById('passwordInput');
+        let allStudents = [];
+        let currentWeekToShuffle = null;
+        let masterShuffledImages = [];
+
+        const bodyImages = ['1.jpg', '2.jpg', '3.jpg', '4.jpg', '5.jpg', '6.jpg'];
+        const dayCardImages = [];
+        for (let i = 7; i <= 30; i++) {
+            dayCardImages.push(`${i}.jpg`);
+        }
+
+        const kanjiDays = { 1: '月曜日', 2: '火曜日', 3: '水曜日', 4: '木曜日', 5: '金曜日' };
+        const avatarColors = ['#2c3e50', '#8e44ad', '#27ae60', '#c0392b', '#16a085', '#d35400', '#2980b9', '#34495e'];
+        
+        function hashCode(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
+            return Math.abs(hash);
+        }
+
+        function getAvatar(name) {
+            const initials = name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+            const color = avatarColors[hashCode(name) % avatarColors.length];
+            return `<div class="avatar" style="background-color: ${color};" title="${name}">${initials}</div>`;
+        }
+        
+        function seededShuffle(array, seed) {
+            let currentIndex = array.length, temporaryValue, randomIndex;
+            const random = () => {
+                var x = Math.sin(seed++) * 10000;
+                return x - Math.floor(x);
+            };
+            while (0 !== currentIndex) {
+                randomIndex = Math.floor(random() * currentIndex);
+                currentIndex -= 1;
+                temporaryValue = array[currentIndex];
+                array[currentIndex] = array[randomIndex];
+                array[randomIndex] = temporaryValue;
+            }
+            return array;
+        }
+
+        async function fetchDataAndSetup() {
+            try {
+                let currentImageIndex = 0;
+                setInterval(() => {
+                    document.body.style.backgroundImage = `url(${bodyImages[currentImageIndex]})`;
+                    currentImageIndex = (currentImageIndex + 1) % bodyImages.length;
+                }, 5000);
+                document.body.style.backgroundImage = `url(${bodyImages[0]})`;
+
+                const response = await fetch(csvUrl);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const csvText = await response.text();
+                const rows = csvText.split('\n').slice(1);
+                
+                const students = rows.map(row => {
+                    const columns = row.split(',');
+                    const name = columns[1] ? columns[1].trim().replace(/"/g, '') : null;
+                    const note = columns[2] ? columns[2].trim().replace(/"/g, '').toLowerCase() : ''; 
+                    return { name, note };
+                }).filter(s => s.name && s.name.length > 0 && s.note !== 'sudah tidak ada di kelas')
+                .map(s => s.name);
+
+                allStudents = students;
+                masterShuffledImages = [...dayCardImages].sort(() => Math.random() - 0.5);
+                generateCalendarSchedule();
+            } catch (error) {
+                console.error('Gagal mengambil data siswa:', error);
+                scheduleContainer.innerHTML = '<p>Maaf, terjadi kesalahan saat memuat data siswa. Coba muat ulang halaman.</p>';
+            }
+        }
+
+        function generateCalendarSchedule() {
+            if (allStudents.length === 0) return;
+            scheduleContainer.innerHTML = '<div class="loader"></div>';
+
+            setTimeout(() => {
+                scheduleContainer.innerHTML = '';
+                let currentDate = new Date('2025-08-25T00:00:00');
+                const endDate = new Date('2025-11-30T00:00:00');
+                
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                let weekIndex = 0;
+
+                while (currentDate <= endDate) {
+                    if(currentDate.getDay() !== 1) {
+                        currentDate.setDate(currentDate.getDate() + (8 - currentDate.getDay()) % 7);
+                        continue;
+                    }
+
+                    const weekStartDate = new Date(currentDate);
+                    const weekEndDate = new Date(weekStartDate);
+                    weekEndDate.setDate(weekEndDate.getDate() + 6);
+                    
+                    const details = document.createElement('details');
+                    const summary = document.createElement('summary');
+                    const summaryContent = document.createElement('div');
+                    summaryContent.className = 'summary-content';
+
+                    const startMonth = weekStartDate.getMonth() + 1;
+                    const endMonth = weekEndDate.getMonth() + 1;
+                    summaryContent.innerHTML = `<span>${weekStartDate.getDate()}日 ${startMonth}月 - ${weekEndDate.getDate()}日 ${endMonth}月</span>`;
+                    
+                    const shuffleButton = document.createElement('button');
+                    shuffleButton.className = 'shuffle-button';
+                    shuffleButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>`;
+                    
+                    summary.appendChild(shuffleButton);
+                    summary.appendChild(summaryContent);
+                    details.appendChild(summary);
+
+                    const weekContainer = document.createElement('div');
+                    weekContainer.className = 'week-grid';
+                    weekContainer.dataset.weekSeed = weekStartDate.getTime();
+                    weekContainer.dataset.weekIndex = weekIndex;
+                    details.appendChild(weekContainer);
+                    
+                    if (today >= weekStartDate && today <= weekEndDate) {
+                        details.open = true;
+                    }
+                    
+                    scheduleContainer.appendChild(details);
+                    generateWeekContent(weekContainer, false);
+                    currentDate.setDate(currentDate.getDate() + 7);
+                    weekIndex++;
+                }
+                highlightToday();
+            }, 500);
+        }
+        
+        function generateWeekContent(weekContainer, isRandomShuffle) {
+            const seed = parseInt(weekContainer.dataset.weekSeed, 10);
+            const weekIndex = parseInt(weekContainer.dataset.weekIndex, 10);
+            let studentsToShuffle = [...allStudents];
+            
+            let weeklyPicket = {};
+            if (isRandomShuffle) {
+                studentsToShuffle.sort(() => Math.random() - 0.5);
+            } else {
+                seededShuffle(studentsToShuffle, seed);
+            }
+
+            const studentsPerDay = Math.ceil(studentsToShuffle.length / 5);
+            let studentIndex = 0;
+            for (let i = 1; i <= 5; i++) {
+                weeklyPicket[i] = studentsToShuffle.slice(studentIndex, studentIndex + studentsPerDay);
+                studentIndex += studentsPerDay;
+            }
+
+            const gungunName = "Gungun Gumilar";
+            if ((weeklyPicket[5] || []).includes(gungunName)) {
+                const swapDayIndex = 1 + Math.floor((isRandomShuffle ? Math.random() : seededRandom(seed)) * 4);
+                if (weeklyPicket[swapDayIndex] && weeklyPicket[swapDayIndex].length > 0) {
+                    const studentToSwap = weeklyPicket[swapDayIndex][0];
+                    weeklyPicket[swapDayIndex][0] = gungunName;
+                    weeklyPicket[5][weeklyPicket[5].indexOf(gungunName)] = studentToSwap;
+                }
+            }
+
+            const weeklyRoles = {};
+            const roles = ['👑 Leader', '☀️ Baca Pagi', '🌙 Baca Siang'];
+            for (let i = 1; i <= 5; i++) {
+                weeklyRoles[i] = {};
+                let availableStudents = [...(weeklyPicket[i] || [])];
+                if (availableStudents.length > 0) {
+                    roles.forEach(role => {
+                        if (availableStudents.length === 0) return;
+                        const randomIndex = Math.floor((isRandomShuffle ? Math.random() : seededRandom(seed + i)) * availableStudents.length);
+                        const student = availableStudents.splice(randomIndex, 1)[0];
+                        weeklyRoles[i][role] = student;
+                    });
+                }
+            }
+
+            const weeklyImages = [];
+            for (let i = 0; i < 5; i++) {
+                weeklyImages.push(masterShuffledImages[(weekIndex * 5 + i) % masterShuffledImages.length]);
+            }
+            if (isRandomShuffle) {
+                const randomImages = [...dayCardImages].sort(() => Math.random() - 0.5);
+                for (let i = 0; i < 5; i++) {
+                    weeklyImages[i] = randomImages[i];
+                }
+            }
+
+            weekContainer.innerHTML = '';
+            let currentDate = new Date(seed);
+            for (let i = 0; i < 5; i++) {
+                const dayCard = document.createElement('div');
+                dayCard.className = 'day-card';
+                dayCard.style.backgroundImage = `url(${weeklyImages[i]})`;
+
+                const dateString = `${kanjiDays[currentDate.getDay()]} (${currentDate.getDate()}/${currentDate.getMonth() + 1})`;
+                dayCard.innerHTML = `<h2>${dateString}</h2>`;
+
+                const assignedStudents = weeklyPicket[i + 1] || [];
+                const avatarContainer = document.createElement('div');
+                avatarContainer.className = 'avatar-container';
+                avatarContainer.innerHTML = assignedStudents.length > 0 ? assignedStudents.map(getAvatar).join('') : '<p>Tidak ada jadwal</p>';
+                dayCard.appendChild(avatarContainer);
+
+                const rolesForDay = weeklyRoles[i + 1];
+                if (rolesForDay && Object.keys(rolesForDay).length > 0) {
+                    const rolesList = document.createElement('ul');
+                    rolesList.className = 'roles-list';
+                    rolesList.innerHTML = Object.entries(rolesForDay).map(([role, student]) => `
+                        <li class="role-item">
+                            <span class="role-title">${role}</span>
+                            <span class="role-assignee">${student}</span>
+                        </li>
+                    `).join('');
+                    dayCard.appendChild(rolesList);
+                }
+                weekContainer.appendChild(dayCard);
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+        }
+        
+        function seededRandom(seed) {
+            var x = Math.sin(seed) * 10000;
+            return x - Math.floor(x);
+        }
+
+        function highlightToday() {
+            const today = new Date();
+            const todayString = `${kanjiDays[today.getDay()]} (${today.getDate()}/${today.getMonth() + 1})`;
+            document.querySelectorAll('.day-card h2').forEach(h2 => {
+                if (h2.textContent === todayString) {
+                    h2.parentElement.classList.add('today');
+                }
+            });
+        }
+        
+        scheduleContainer.addEventListener('click', function(e) {
+            const shuffleButton = e.target.closest('.shuffle-button');
+            if (shuffleButton) {
+                e.preventDefault();
+                currentWeekToShuffle = shuffleButton.closest('details').querySelector('.week-grid');
+                passwordModal.classList.add('visible');
+                passwordInput.focus();
+                return;
+            }
+
+            const roleAssignee = e.target.closest('.role-assignee');
+            if (roleAssignee) {
+                roleAssignee.classList.toggle('clicked');
+                return;
+            }
+
+            const clickedCard = e.target.closest('.day-card:not(.weekend)');
+            if (clickedCard) {
+                document.querySelectorAll('.day-card').forEach(card => {
+                    if (card !== clickedCard) card.classList.remove('clicked');
+                });
+                clickedCard.classList.toggle('clicked');
+            }
+        });
+
+        passwordForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (passwordInput.value === '315YAMAGUCHI') {
+                if (currentWeekToShuffle) {
+                    generateWeekContent(currentWeekToShuffle, true);
+                }
+                passwordModal.classList.remove('visible');
+            } else {
+                alert('Sandi salah!');
+            }
+            passwordInput.value = '';
+        });
+        
+        passwordModal.addEventListener('click', function(e) {
+            if (e.target === passwordModal) {
+                passwordModal.classList.remove('visible');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', fetchDataAndSetup);
+    </script>
+</body>
+</html>
